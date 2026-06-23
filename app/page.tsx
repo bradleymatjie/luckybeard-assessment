@@ -28,24 +28,26 @@ export default async function ProductPage({ searchParams }: PageProps) {
   const product = await getProduct(productId);
 
   return (
-    <main className="mx-auto max-w-6xl p-8">
+    <main className="min-h-screen bg-neutral-100 text-neutral-900 transition-colors dark:bg-[#080808] dark:text-neutral-100">
       <ProductSelectionProvider initialImage={product.images[0] ?? ""}>
-        <div className="grid gap-8 md:grid-cols-2">
-          <ProductGallery name={product.name} images={product.images} />
-          <div>
+        <div className="mx-auto grid max-w-[1440px] gap-6 p-4 lg:grid-cols-[minmax(0,1.55fr)_minmax(340px,0.9fr)] lg:p-7">
+          <div className="min-w-0">
+            <ProductGallery name={product.name} images={product.images} />
+            <ProductTabs product={product} activeTab={activeTab} sort={sort} />
+          </div>
+
+          <aside className="min-w-0 lg:pl-2">
             <ProductInformation product={product} />
             <ProductPurchase product={product} />
-          </div>
+
+            <Suspense fallback={<RecommendationsSkeleton />}>
+              <Recommendations product={product} />
+            </Suspense>
+
+            <RecentlyViewed product={product} />
+          </aside>
         </div>
       </ProductSelectionProvider>
-
-      <ProductTabs product={product} activeTab={activeTab} sort={sort} />
-
-      <Suspense fallback={<RecommendationsSkeleton />}>
-        <Recommendations product={product} />
-      </Suspense>
-
-      <RecentlyViewed product={product} />
     </main>
   );
 }

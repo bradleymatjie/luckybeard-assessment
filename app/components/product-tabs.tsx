@@ -22,8 +22,8 @@ export function ProductTabs({
   sort: ReviewSort;
 }) {
   return (
-    <section className="mt-12">
-      <nav aria-label="Product information" className="flex gap-4 border-b">
+    <section className="mt-6 overflow-hidden rounded-md border border-neutral-200 bg-white shadow-sm dark:border-neutral-800 dark:bg-[linear-gradient(135deg,#171717,#0d0d0d)] dark:shadow-none">
+      <nav aria-label="Product information" className="flex gap-6 border-b border-neutral-200 px-5 dark:border-neutral-800">
         {tabs.map((tab) => (
           <Link
             key={tab.value}
@@ -35,11 +35,12 @@ export function ProductTabs({
                 ...(tab.value === "reviews" && { sort }),
               },
             }}
+            scroll={false}
             aria-current={activeTab === tab.value ? "page" : undefined}
-            className={`border-b-2 px-1 py-3 ${
+            className={`border-b-2 px-1 py-4 text-sm transition ${
               activeTab === tab.value
-                ? "border-black font-semibold"
-                : "border-transparent text-neutral-500"
+                ? "border-neutral-900 font-semibold text-neutral-950 dark:border-neutral-100 dark:text-white"
+                : "border-transparent text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-200"
             }`}
           >
             {tab.label}
@@ -48,9 +49,9 @@ export function ProductTabs({
       </nav>
 
       {activeTab === "description" && (
-        <div className="pt-6">
-          <h2 className="text-2xl font-semibold">Description</h2>
-          <p className="mt-3 leading-7">{product.description}</p>
+        <div className="p-6">
+          <h2 className="text-base font-semibold text-neutral-950 dark:text-white">Description</h2>
+          <p className="mt-3 max-w-3xl text-sm leading-7 text-neutral-700 dark:text-neutral-300">{product.description}</p>
         </div>
       )}
 
@@ -61,9 +62,9 @@ export function ProductTabs({
       )}
 
       {activeTab === "delivery" && (
-        <div className="pt-6">
-          <h2 className="text-2xl font-semibold">Delivery and returns</h2>
-          <p className="mt-3">
+        <div className="p-6">
+          <h2 className="text-base font-semibold text-neutral-950 dark:text-white">Delivery and returns</h2>
+          <p className="mt-3 text-sm text-neutral-700 dark:text-neutral-300">
             Delivery estimates are calculated using stock availability and your postcode.
           </p>
         </div>

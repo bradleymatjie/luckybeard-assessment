@@ -2,16 +2,9 @@
 
 import { useMemo, useState, useTransition } from "react";
 import { validateCoupon } from "../actions";
-import type { CartItem, Item } from "../types";
+import { saveCartItem } from "../lib/cart";
+import type { Item } from "../types";
 import { useProductSelection } from "./product-selection";
-
-function readCart(): CartItem[] {
-  try {
-    return JSON.parse(localStorage.getItem("cart") ?? "[]") as CartItem[];
-  } catch {
-    return [];
-  }
-}
 
 export function ProductPurchase({ product }: { product: Item }) {
   const [quantity, setQuantity] = useState(1);
@@ -45,13 +38,16 @@ export function ProductPurchase({ product }: { product: Item }) {
   }
 
   function addToCart() {
-    const cart = readCart();
-    const item: CartItem = {
+    const unitPrice = (product.salePrice ?? product.price) * (1 - discount);
+
+    saveCartItem({
       productId: product.id,
+      name: product.name,
+      price: unitPrice,
+      currency: product.currency,
       quantity,
       selectedImage,
-    };
-    localStorage.setItem("cart", JSON.stringify([...cart, item]));
+    });
     setStatusMessage("Added to cart");
   }
 
@@ -95,47 +91,59 @@ export function ProductPurchase({ product }: { product: Item }) {
   }
 
   return (
-    <section className="mt-8 space-y-5">
-      <label className="block">
-        <span className="block text-sm font-medium">Quantity</span>
+    <section className="mt-6 space-y-4 text-sm">
+      <label className="block max-w-32">
+        <span className="mb-1 block text-xs text-neutral-600 dark:text-neutral-300">Quantity</span>
         <input
           type="number"
           value={quantity}
           min={1}
           max={Math.max(1, product.stock)}
           onChange={(event) => setQuantity(Math.max(1, Number(event.target.value) || 1))}
-          className="mt-1 w-24 border p-2"
+          className="h-10 w-full rounded-sm border border-neutral-300 bg-white px-3 text-neutral-950 outline-none focus:border-neutral-700 dark:border-neutral-600 dark:bg-[#111] dark:text-white dark:focus:border-neutral-300"
         />
       </label>
 
       <div>
-        <label htmlFor="coupon" className="block text-sm font-medium">Coupon</label>
-        <div className="mt-1 flex gap-2">
-          <input id="coupon" value={couponCode} onChange={(event) => setCouponCode(event.target.value)} placeholder="Enter coupon" className="border p-2" />
-          <button type="button" onClick={applyCoupon} disabled={isApplyingCoupon} className="border px-4 py-2 disabled:opacity-50">
+        <label htmlFor="coupon" className="mb-1 block text-xs text-neutral-600 dark:text-neutral-300">Coupon</label>
+        <div className="flex gap-2">
+          <input
+            id="coupon"
+            value={couponCode}
+            onChange={(event) => setCouponCode(event.target.value)}
+            placeholder="Enter coupon"
+            className="h-10 min-w-0 flex-1 rounded-sm border border-neutral-300 bg-white px-3 text-neutral-950 outline-none placeholder:text-neutral-400 focus:border-neutral-700 dark:border-neutral-600 dark:bg-[#111] dark:text-white dark:placeholder:text-neutral-600 dark:focus:border-neutral-300"
+          />
+          <button type="button" onClick={applyCoupon} disabled={isApplyingCoupon} className="h-10 rounded-sm border border-neutral-400 px-5 text-xs font-medium transition hover:bg-neutral-200 disabled:opacity-50 dark:border-neutral-500 dark:hover:bg-neutral-800">
             {isApplyingCoupon ? "Applying…" : "Apply"}
           </button>
         </div>
-        <p aria-live="polite" className="mt-1 text-sm">{couponMessage}</p>
+        <p aria-live="polite" className="mt-1 min-h-4 text-xs text-neutral-400">{couponMessage}</p>
       </div>
 
       <div>
-        <label htmlFor="postcode" className="block text-sm font-medium">Check delivery</label>
-        <div className="mt-1 flex gap-2">
-          <input id="postcode" value={postcode} onChange={(event) => setPostcode(event.target.value)} placeholder="Postcode" className="border p-2" />
-          <button type="button" onClick={checkDelivery} disabled={checkingDelivery} className="border px-4 py-2 disabled:opacity-50">
+        <label htmlFor="postcode" className="mb-1 block text-xs text-neutral-600 dark:text-neutral-300">Check delivery</label>
+        <div className="flex gap-2">
+          <input
+            id="postcode"
+            value={postcode}
+            onChange={(event) => setPostcode(event.target.value)}
+            placeholder="Postcode"
+            className="h-10 min-w-0 flex-1 rounded-sm border border-neutral-300 bg-white px-3 text-neutral-950 outline-none placeholder:text-neutral-400 focus:border-neutral-700 dark:border-neutral-600 dark:bg-[#111] dark:text-white dark:placeholder:text-neutral-600 dark:focus:border-neutral-300"
+          />
+          <button type="button" onClick={checkDelivery} disabled={checkingDelivery} className="h-10 rounded-sm border border-neutral-400 px-5 text-xs font-medium transition hover:bg-neutral-200 disabled:opacity-50 dark:border-neutral-500 dark:hover:bg-neutral-800">
             {checkingDelivery ? "Checking…" : "Check"}
           </button>
         </div>
-        <p aria-live="polite" className="mt-1 text-sm">{deliveryMessage}</p>
+        <p aria-live="polite" className="mt-1 min-h-4 text-xs text-neutral-400">{deliveryMessage}</p>
       </div>
 
-      <p className="text-xl font-semibold">Total: {product.currency} {finalPrice.toFixed(2)}</p>
-      <div className="flex flex-wrap gap-2">
-        <button type="button" disabled={product.stock === 0} onClick={addToCart} className="bg-black px-5 py-3 text-white disabled:opacity-50">Add to cart</button>
-        <button type="button" onClick={toggleWishlist} className="border px-5 py-3">{isWishlisted ? "Remove from wishlist" : "Add to wishlist"}</button>
+      <p className="text-xl font-bold text-neutral-950 dark:text-white">Total: {product.currency} {finalPrice.toFixed(2)}</p>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <button type="button" disabled={product.stock === 0} onClick={addToCart} className="h-11 rounded-sm bg-neutral-950 px-5 font-semibold text-white transition hover:bg-black disabled:opacity-50 dark:bg-neutral-100 dark:text-black dark:hover:bg-white">Add to cart</button>
+        <button type="button" onClick={toggleWishlist} className="h-11 rounded-sm border border-neutral-400 px-5 font-medium transition hover:bg-neutral-200 dark:border-neutral-500 dark:hover:bg-neutral-800">{isWishlisted ? "Remove from wishlist" : "Add to wishlist"}</button>
       </div>
-      <p aria-live="polite" className="text-sm">{statusMessage}</p>
+      <p aria-live="polite" className="min-h-4 text-xs text-neutral-400">{statusMessage}</p>
     </section>
   );
 }

@@ -30,9 +30,12 @@ export type Recommendation = {
 };
 
 export type CartItem = {
-  productId: string;
-  quantity: number;
-  selectedImage: string;
+ productId: string;
+ name?: string;
+ price?: number;
+ currency?: string;
+ quantity: number;
+ selectedImage: string;
 };
 
 export type ReviewSort = "newest" | "highest" | "lowest";

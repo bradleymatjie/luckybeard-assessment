@@ -8,7 +8,11 @@ The page uses Server Components for data fetching and small Client Components on
 
 - Server-rendered product information
 - Interactive product image gallery
+- Dark and light mode with saved preferences and a responsive bulb toggle
 - The selected gallery image is stored with cart items
+- Live cart badge showing the total item quantity
+- Full-height cart drawer with smooth open/close transitions and an X close button
+- Remove individual items from the cart with immediate badge updates
 - Quantity, coupon, cart, delivery, and wishlist controls
 - Server-side coupon validation through a Server Action
 - Streamed reviews and recommendations with React `Suspense`
@@ -49,6 +53,12 @@ app/
 ```
 
 The product is fetched by `page.tsx`. Reviews and recommendations are fetched by separate async components, allowing each section to stream independently.
+
+## Cart storage
+
+Cart items are stored in browser `localStorage` under the `cart` key. The shared logic lives in `app/lib/cart.ts`, while `app/components/cart-widget.tsx` displays the badge and drawer.
+
+The cart persists after a page reload and updates immediately when an item is added. Because it is browser storage, it is not synchronized between devices or saved to a database.
 
 ## Environment variables
 

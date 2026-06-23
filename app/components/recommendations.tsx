@@ -10,30 +10,32 @@ export async function Recommendations({ product }: { product: Item }) {
     recommendations = await getRecommendations(product.id, product.category);
   } catch {
     return (
-      <section className="mt-12">
-        <h2 className="text-2xl font-semibold">You may also like</h2>
-        <p className="mt-3">Could not load recommendations.</p>
+      <section className="mt-10">
+        <h2 className="text-sm font-semibold text-neutral-950 dark:text-white">You may also like</h2>
+        <p className="mt-3 text-sm text-neutral-500">Could not load recommendations.</p>
       </section>
     );
   }
 
   return (
-    <section className="mt-12">
-      <h2 className="text-2xl font-semibold">You may also like</h2>
+    <section className="mt-10">
+      <h2 className="text-sm font-semibold text-neutral-950 dark:text-white">You may also like</h2>
       {recommendations.length ? (
-        <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
           {recommendations.map((item) => (
-            <article key={item.id}>
-              <div className="relative aspect-square bg-neutral-100">
-                <Image src={item.image} alt={item.name} fill className="object-cover" sizes="(min-width: 1024px) 25vw, 50vw" />
+            <article key={item.id} className="overflow-hidden rounded-sm border border-neutral-200 bg-white dark:border-transparent dark:bg-[#151515]">
+              <div className="relative aspect-square bg-[radial-gradient(circle,#ffffff,#e5e5e5)] dark:bg-[radial-gradient(circle,#292929,#151515)]">
+                <Image src={item.image} alt={item.name} fill className="object-contain p-5 brightness-0 opacity-60 dark:invert" sizes="(min-width: 1024px) 12vw, 45vw" />
               </div>
-              <h3 className="mt-2 font-semibold">{item.name}</h3>
-              <p>{product.currency} {item.price.toFixed(2)}</p>
-              <Link href={`/?productId=${encodeURIComponent(item.id)}`} className="underline">View product</Link>
+              <div className="p-3">
+                <h3 className="truncate text-xs font-semibold text-neutral-950 dark:text-white">{item.name}</h3>
+                <p className="mt-1 text-[11px] text-neutral-400">{product.currency} {item.price.toFixed(2)}</p>
+                <Link href={`/?productId=${encodeURIComponent(item.id)}`} className="mt-2 inline-block text-[11px] text-neutral-700 underline underline-offset-2 dark:text-neutral-300">View product</Link>
+              </div>
             </article>
           ))}
         </div>
-      ) : <p className="mt-3">No recommendations available.</p>}
+      ) : <p className="mt-3 text-sm text-neutral-500">No recommendations available.</p>}
     </section>
   );
 }
