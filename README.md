@@ -22,6 +22,11 @@ The page uses Server Components for data fetching and small Client Components on
 
 ```text
 app/
+├── api/                          # Mock Route Handlers
+│   ├── delivery/estimate/
+│   ├── products/[id]/
+│   ├── recommendations/
+│   └── wishlist/
 ├── components/
 │   ├── product-gallery.tsx       # Client Component
 │   ├── product-information.tsx   # Server Component
@@ -34,7 +39,8 @@ app/
 │   ├── skeletons.tsx
 │   └── stars.tsx
 ├── lib/
-│   └── api.ts                    # Server-side API functions
+│   ├── api.ts                    # Server-side API functions
+│   └── mock-data.ts              # Shared mock products and reviews
 ├── actions.ts                    # Server-side coupon validation
 ├── error.tsx                     # Route error boundary
 ├── loading.tsx                   # Route loading UI
@@ -60,7 +66,7 @@ IMAGE_HOSTNAME=images.example.com
 
 Do not expose `ADMIN_AUTH` with a `NEXT_PUBLIC_` prefix.
 
-## Expected API routes
+## Mock API routes
 
 ```text
 GET    /api/products/:productId
@@ -71,7 +77,7 @@ POST   /api/wishlist
 DELETE /api/wishlist
 ```
 
-These API routes are expected by the UI but are not currently included in this repository.
+These routes use in-memory mock data and are intended for development and assessment purposes. Wishlist responses are not persisted to a database.
 
 ## Getting started
 

@@ -19,9 +19,9 @@ export function ProductSelectionProvider({
   const [selectedImage, setSelectedImage] = useState(initialImage);
 
   return (
-    <ProductSelectionContext value={{ selectedImage, setSelectedImage }}>
+    <ProductSelectionContext.Provider value={{ selectedImage, setSelectedImage }}>
       {children}
-    </ProductSelectionContext>
+    </ProductSelectionContext.Provider>
   );
 }
 

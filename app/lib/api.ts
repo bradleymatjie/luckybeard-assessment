@@ -3,11 +3,7 @@ import "server-only";
 import type { Item, Recommendation, Review, ReviewSort } from "../types";
 
 async function request(path: string, revalidate: number) {
-  const baseUrl = process.env.API_BASE_URL;
-
-  if (!baseUrl) {
-    throw new Error("API_BASE_URL is missing");
-  }
+  const baseUrl = process.env.API_BASE_URL ?? "http://localhost:3000";
 
   const response = await fetch(new URL(path, baseUrl), {
     headers: process.env.ADMIN_AUTH
