@@ -29,7 +29,7 @@ export default async function ProductPage({ searchParams }: PageProps) {
 
   return (
     <main className="min-h-screen bg-neutral-100 text-neutral-900 transition-colors dark:bg-[#080808] dark:text-neutral-100">
-      <ProductSelectionProvider initialImage={product.images[0] ?? ""}>
+      <ProductSelectionProvider key={product.id} initialImage={product.images[0] ?? ""}>
         <div className="mx-auto grid max-w-[1440px] gap-6 p-4 lg:grid-cols-[minmax(0,1.55fr)_minmax(340px,0.9fr)] lg:p-7">
           <div className="min-w-0">
             <ProductGallery name={product.name} images={product.images} />
@@ -43,9 +43,9 @@ export default async function ProductPage({ searchParams }: PageProps) {
             <Suspense fallback={<RecommendationsSkeleton />}>
               <Recommendations product={product} />
             </Suspense>
-
-            <RecentlyViewed product={product} />
           </aside>
+
+          <RecentlyViewed product={product} />
         </div>
       </ProductSelectionProvider>
     </main>

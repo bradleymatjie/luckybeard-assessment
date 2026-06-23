@@ -7,7 +7,7 @@ export function ProductGallery({ name, images }: { name: string; images: string[
   const { selectedImage, setSelectedImage } = useProductSelection();
 
   if (!selectedImage) {
-    return <section className="aspect-square rounded-md bg-neutral-200 dark:bg-neutral-900" aria-label="No product image available" />;
+    return <section className="aspect-square rounded-3xl border border-neutral-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-950 dark:shadow-none" aria-label="No product image available" />;
   }
 
   return (
@@ -25,17 +25,17 @@ export function ProductGallery({ name, images }: { name: string; images: string[
             }`}
             aria-label={`View ${name} image ${index + 1}`}
           >
-            <Image src={image} alt="" fill className="object-contain p-2 brightness-0 dark:invert" sizes="64px" />
+            <Image src={image} alt="" fill className="object-cover" sizes="64px" />
           </button>
         ))}
       </div>
 
-      <div className="relative order-1 aspect-square overflow-hidden rounded-md border border-neutral-200 bg-[radial-gradient(circle_at_center,#ffffff_0%,#e5e5e5_70%)] sm:order-2 dark:border-neutral-900 dark:bg-[radial-gradient(circle_at_center,#242424_0%,#111_70%)]">
+      <div className="relative order-1 aspect-square overflow-hidden rounded-3xl border border-neutral-200 bg-white shadow-sm sm:order-2 dark:border-zinc-800 dark:bg-zinc-950 dark:shadow-none">
         <Image
           src={selectedImage}
           alt={name}
           fill
-          className="object-contain p-[14%] brightness-0 opacity-70 dark:invert dark:opacity-80"
+          className="object-contain p-[6%]"
           priority
           sizes="(min-width: 1024px) 58vw, 100vw"
         />

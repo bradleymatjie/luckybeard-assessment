@@ -8,6 +8,7 @@ The page uses Server Components for data fetching and small Client Components on
 
 - Server-rendered product information
 - Interactive product image gallery
+- Generated product photography for every mock catalogue item
 - Dark and light mode with saved preferences and a responsive bulb toggle
 - The selected gallery image is stored with cart items
 - Live cart badge showing the total item quantity

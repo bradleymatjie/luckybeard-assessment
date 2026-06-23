@@ -25,7 +25,7 @@ export async function Recommendations({ product }: { product: Item }) {
           {recommendations.map((item) => (
             <article key={item.id} className="overflow-hidden rounded-sm border border-neutral-200 bg-white dark:border-transparent dark:bg-[#151515]">
               <div className="relative aspect-square bg-[radial-gradient(circle,#ffffff,#e5e5e5)] dark:bg-[radial-gradient(circle,#292929,#151515)]">
-                <Image src={item.image} alt={item.name} fill className="object-contain p-5 brightness-0 opacity-60 dark:invert" sizes="(min-width: 1024px) 12vw, 45vw" />
+                <Image src={item.image} alt={item.name} fill className="object-cover" sizes="(min-width: 1024px) 12vw, 45vw" />
               </div>
               <div className="p-3">
                 <h3 className="truncate text-xs font-semibold text-neutral-950 dark:text-white">{item.name}</h3>

@@ -28,19 +28,24 @@ export function RecentlyViewed({ product }: { product: Item }) {
   }, [product]);
 
   return (
-    <section className="mt-9">
-      <h2 className="text-sm font-semibold text-neutral-950 dark:text-white">Recently viewed</h2>
-      <div className="mt-4 grid gap-2">
+    <section className="mt-4 min-w-0 border-t border-neutral-200 pt-8 lg:col-span-2 dark:border-neutral-800">
+      <div>
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-neutral-500">Your history</p>
+        <h2 className="mt-1 text-2xl font-bold tracking-tight text-neutral-950 dark:text-white">Recently viewed</h2>
+      </div>
+
+      <div className="mt-5 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-4">
         {items.map((item) => (
-          <article key={item.id} className="flex items-center gap-3 rounded-sm border border-neutral-200 bg-white p-2 dark:border-transparent dark:bg-[#151515]">
-            <div className="relative size-16 shrink-0 bg-neutral-200">
+          <article key={item.id} className="w-64 shrink-0 snap-start overflow-hidden rounded-3xl border border-neutral-200 bg-white shadow-sm transition-transform hover:-translate-y-1 dark:border-zinc-800 dark:bg-zinc-950 dark:shadow-none sm:w-72">
+            <div className="relative aspect-[4/3] overflow-hidden bg-neutral-100 dark:bg-zinc-900">
               {item.images[0] && (
-                <Image src={item.images[0]} alt="" fill className="object-contain p-2" sizes="64px" />
+                <Image src={item.images[0]} alt={item.name} fill className="object-cover" sizes="288px" />
               )}
             </div>
-            <div className="min-w-0">
-              <h3 className="truncate text-xs font-semibold text-neutral-950 dark:text-white">{item.name}</h3>
-              <p className="mt-2 text-[11px] text-neutral-700 dark:text-neutral-300">{item.currency} {item.price.toFixed(2)}</p>
+            <div className="p-5">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-neutral-500">{item.category}</p>
+              <h3 className="mt-1 truncate text-base font-bold tracking-tight text-neutral-950 dark:text-white">{item.name}</h3>
+              <p className="mt-3 text-sm font-semibold text-neutral-700 dark:text-neutral-300">{item.currency} {item.price.toFixed(2)}</p>
             </div>
           </article>
         ))}
