@@ -1,10 +1,10 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import { useProductSelection } from "./product-selection";
 
 export function ProductGallery({ name, images }: { name: string; images: string[] }) {
-  const [selectedImage, setSelectedImage] = useState(images[0] ?? "");
+  const { selectedImage, setSelectedImage } = useProductSelection();
 
   if (!selectedImage) {
     return <section className="aspect-square bg-neutral-100" aria-label="No product image available" />;

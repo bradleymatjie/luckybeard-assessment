@@ -2,16 +2,18 @@ import { Suspense } from "react";
 import { ProductGallery } from "./components/product-gallery";
 import { ProductInformation } from "./components/product-information";
 import { ProductPurchase } from "./components/product-purchase";
+import { ProductSelectionProvider } from "./components/product-selection";
+import { ProductTabs } from "./components/product-tabs";
 import { RecentlyViewed } from "./components/recently-viewed";
 import { Recommendations } from "./components/recommendations";
-import { RecommendationsSkeleton, ReviewsSkeleton } from "./components/skeletons";
-import { Reviews } from "./components/reviews";
+import { RecommendationsSkeleton } from "./components/skeletons";
 import { getProduct } from "./lib/api";
 
 type PageProps = {
   searchParams: Promise<{
     productId?: string;
     sort?: string;
+    tab?: string;
   }>;
 };
 
@@ -19,27 +21,25 @@ export default async function ProductPage({ searchParams }: PageProps) {
   const params = await searchParams;
   const productId = params.productId ?? "1";
   const sort = params.sort === "highest" || params.sort === "lowest" ? params.sort : "newest";
+  const activeTab = params.tab === "reviews" || params.tab === "delivery"
+    ? params.tab
+    : "description";
 
   const product = await getProduct(productId);
 
   return (
     <main className="mx-auto max-w-6xl p-8">
-      <div className="grid gap-8 md:grid-cols-2">
-        <ProductGallery name={product.name} images={product.images} />
-        <div>
-          <ProductInformation product={product} />
-          <ProductPurchase product={product} />
+      <ProductSelectionProvider initialImage={product.images[0] ?? ""}>
+        <div className="grid gap-8 md:grid-cols-2">
+          <ProductGallery name={product.name} images={product.images} />
+          <div>
+            <ProductInformation product={product} />
+            <ProductPurchase product={product} />
+          </div>
         </div>
-      </div>
+      </ProductSelectionProvider>
 
-      <section className="mt-12">
-        <h2 className="text-2xl font-semibold">Description</h2>
-        <p className="mt-3 leading-7">{product.description}</p>
-      </section>
-
-      <Suspense fallback={<ReviewsSkeleton />}>
-        <Reviews productId={product.id} sort={sort} />
-      </Suspense>
+      <ProductTabs product={product} activeTab={activeTab} sort={sort} />
 
       <Suspense fallback={<RecommendationsSkeleton />}>
         <Recommendations product={product} />

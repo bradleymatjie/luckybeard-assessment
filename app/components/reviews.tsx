@@ -25,7 +25,7 @@ export async function Reviews({ productId, sort }: { productId: string; sort: Re
           {(["newest", "highest", "lowest"] as const).map((option) => (
             <Link
               key={option}
-              href={{ pathname: "/", query: { productId, sort: option } }}
+              href={{ pathname: "/", query: { productId, tab: "reviews", sort: option } }}
               scroll={false}
               className={option === sort ? "font-semibold underline" : "underline"}
             >

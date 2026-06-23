@@ -1,36 +1,113 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Product Page
 
-## Getting Started
+A product detail page built with Next.js 16, React 19, TypeScript, and Tailwind CSS.
 
-First, run the development server:
+The page uses Server Components for data fetching and small Client Components only where browser interaction is required.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## Features
+
+- Server-rendered product information
+- Interactive product image gallery
+- The selected gallery image is stored with cart items
+- Quantity, coupon, cart, delivery, and wishlist controls
+- Server-side coupon validation through a Server Action
+- Streamed reviews and recommendations with React `Suspense`
+- Loading skeletons while content is fetched
+- Route-level error handling with retry support
+- Browser alerts replaced with clear inline status messages
+- Recently viewed products stored in the browser
+- Reusable API and UI components
+
+## Architecture
+
+```text
+app/
+├── components/
+│   ├── product-gallery.tsx       # Client Component
+│   ├── product-information.tsx   # Server Component
+│   ├── product-purchase.tsx      # Client Component
+│   ├── product-selection.tsx     # Shared gallery/cart selection
+│   ├── product-tabs.tsx          # URL-driven tabs
+│   ├── recently-viewed.tsx       # Client Component
+│   ├── recommendations.tsx       # Async Server Component
+│   ├── reviews.tsx               # Async Server Component
+│   ├── skeletons.tsx
+│   └── stars.tsx
+├── lib/
+│   └── api.ts                    # Server-side API functions
+├── actions.ts                    # Server-side coupon validation
+├── error.tsx                     # Route error boundary
+├── loading.tsx                   # Route loading UI
+├── page.tsx                      # Main Server Component
+└── types.ts
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+The product is fetched by `page.tsx`. Reviews and recommendations are fetched by separate async components, allowing each section to stream independently.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Environment variables
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Create `.env.local` in the project root:
 
-## Learn More
+```env
+API_BASE_URL=http://localhost:3000
+ADMIN_AUTH=your-secret
+IMAGE_HOSTNAME=images.example.com
+```
 
-To learn more about Next.js, take a look at the following resources:
+- `API_BASE_URL` is the origin serving the API routes.
+- `ADMIN_AUTH` is optional and is sent as a Bearer token by server-side API requests.
+- `IMAGE_HOSTNAME` allows `next/image` to optimize images from that remote hostname. Enter only the hostname, without `https://` or a path.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Do not expose `ADMIN_AUTH` with a `NEXT_PUBLIC_` prefix.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Expected API routes
 
-## Deploy on Vercel
+```text
+GET    /api/products/:productId
+GET    /api/products/:productId/reviews?sort=newest
+GET    /api/recommendations?productId=:productId&category=:category
+GET    /api/delivery/estimate?postcode=:postcode&productId=:productId
+POST   /api/wishlist
+DELETE /api/wishlist
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+These API routes are expected by the UI but are not currently included in this repository.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Getting started
+
+Install dependencies and start the development server:
+
+```bash
+npm install
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000).
+
+The default product ID is `1`. Select another product with the query string:
+
+```text
+http://localhost:3000/?productId=123
+```
+
+Tabs are stored in the URL so they survive reloads and can be shared:
+
+```text
+http://localhost:3000/?productId=123&tab=reviews
+```
+
+Reviews can be sorted with:
+
+```text
+http://localhost:3000/?productId=123&tab=reviews&sort=highest
+```
+
+Supported tabs are `description`, `reviews`, and `delivery`. Supported sort values are `newest`, `highest`, and `lowest`.
+
+## Validation
+
+```bash
+npm run lint
+npx tsc --noEmit
+npm run build
+```

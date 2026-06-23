@@ -1,62 +1,29 @@
 "use client";
 
-import { useEffect, useMemo, useSyncExternalStore } from "react";
+import { useEffect, useState } from "react";
 import type { Item } from "../types";
 
 const storageKey = "recentlyViewed";
-const storageEvent = "recently-viewed-change";
 
-function subscribe(callback: () => void) {
-  window.addEventListener("storage", callback);
-  window.addEventListener(storageEvent, callback);
-
-  return () => {
-    window.removeEventListener("storage", callback);
-    window.removeEventListener(storageEvent, callback);
-  };
-}
-
-function getSnapshot() {
-  return localStorage.getItem(storageKey) ?? "[]";
-}
-
-function getServerSnapshot() {
-  return "[]";
-}
-
-function parseItems(value: string): Item[] {
+function readItems(): Item[] {
   try {
-    return JSON.parse(value) as Item[];
+    return JSON.parse(localStorage.getItem(storageKey) ?? "[]") as Item[];
   } catch {
     return [];
   }
 }
 
 export function RecentlyViewed({ product }: { product: Item }) {
-  const storedItems = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
-  const items = useMemo(() => parseItems(storedItems), [storedItems]);
+  const [items, setItems] = useState<Item[]>([]);
 
   useEffect(() => {
-    const next = [product, ...items.filter((item) => item.id !== product.id)].slice(0, 5);
-    const serializedItems = JSON.stringify(next);
+    const timer = window.setTimeout(() => {
+      const next = [product, ...readItems().filter((item) => item.id !== product.id)].slice(0, 5);
+      localStorage.setItem(storageKey, JSON.stringify(next));
+      setItems(next);
+    }, 0);
 
-    if (serializedItems !== storedItems) {
-      localStorage.setItem(storageKey, serializedItems);
-      window.dispatchEvent(new Event(storageEvent));
-    }
-  }, [items, product, storedItems]);
-
-  useEffect(() => {
-    void fetch("/api/analytics/product-view", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        productId: product.id,
-        name: product.name,
-        category: product.category,
-        viewedAt: new Date().toISOString(),
-      }),
-    }).catch(() => undefined);
+    return () => window.clearTimeout(timer);
   }, [product]);
 
   return (

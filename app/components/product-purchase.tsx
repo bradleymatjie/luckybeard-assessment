@@ -1,12 +1,9 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, useTransition } from "react";
+import { validateCoupon } from "../actions";
 import type { CartItem, Item } from "../types";
-
-const coupons: Record<string, number> = {
-  WELCOME10: 0.1,
-  SAVE20: 0.2,
-};
+import { useProductSelection } from "./product-selection";
 
 function readCart(): CartItem[] {
   try {
@@ -21,11 +18,13 @@ export function ProductPurchase({ product }: { product: Item }) {
   const [couponCode, setCouponCode] = useState("");
   const [discount, setDiscount] = useState(0);
   const [couponMessage, setCouponMessage] = useState("");
+  const [isApplyingCoupon, startCouponTransition] = useTransition();
   const [postcode, setPostcode] = useState("");
   const [deliveryMessage, setDeliveryMessage] = useState("");
   const [checkingDelivery, setCheckingDelivery] = useState(false);
   const [isWishlisted, setIsWishlisted] = useState(false);
   const [statusMessage, setStatusMessage] = useState("");
+  const { selectedImage } = useProductSelection();
 
   const finalPrice = useMemo(() => {
     const unitPrice = product.salePrice ?? product.price;
@@ -33,19 +32,16 @@ export function ProductPurchase({ product }: { product: Item }) {
   }, [discount, product.price, product.salePrice, quantity]);
 
   function applyCoupon() {
-    const normalizedCode = couponCode.trim().toUpperCase();
-    const nextDiscount = coupons[normalizedCode];
-
-    if (!normalizedCode) {
-      setDiscount(0);
-      setCouponMessage("Enter a coupon code");
-    } else if (nextDiscount === undefined) {
-      setDiscount(0);
-      setCouponMessage("Invalid coupon");
-    } else {
-      setDiscount(nextDiscount);
-      setCouponMessage("Coupon applied");
-    }
+    startCouponTransition(async () => {
+      try {
+        const result = await validateCoupon(couponCode);
+        setDiscount(result.discount);
+        setCouponMessage(result.message);
+      } catch {
+        setDiscount(0);
+        setCouponMessage("Could not apply coupon. Please try again.");
+      }
+    });
   }
 
   function addToCart() {
@@ -53,7 +49,7 @@ export function ProductPurchase({ product }: { product: Item }) {
     const item: CartItem = {
       productId: product.id,
       quantity,
-      selectedImage: product.images[0] ?? "",
+      selectedImage,
     };
     localStorage.setItem("cart", JSON.stringify([...cart, item]));
     setStatusMessage("Added to cart");
@@ -116,7 +112,9 @@ export function ProductPurchase({ product }: { product: Item }) {
         <label htmlFor="coupon" className="block text-sm font-medium">Coupon</label>
         <div className="mt-1 flex gap-2">
           <input id="coupon" value={couponCode} onChange={(event) => setCouponCode(event.target.value)} placeholder="Enter coupon" className="border p-2" />
-          <button type="button" onClick={applyCoupon} className="border px-4 py-2">Apply</button>
+          <button type="button" onClick={applyCoupon} disabled={isApplyingCoupon} className="border px-4 py-2 disabled:opacity-50">
+            {isApplyingCoupon ? "Applying…" : "Apply"}
+          </button>
         </div>
         <p aria-live="polite" className="mt-1 text-sm">{couponMessage}</p>
       </div>
